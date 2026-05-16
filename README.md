@@ -49,7 +49,7 @@ Then add your Gemini API key:
 
 ```text
 GOOGLE_API_KEY=your_google_api_key_here
-GEMINI_MODEL=gemini-2.0-flash
+GEMINI_MODEL=gemini-2.5-flash
 ```
 
 Without `GOOGLE_API_KEY`, DocuVerify automatically uses its local extractive answer mode.
