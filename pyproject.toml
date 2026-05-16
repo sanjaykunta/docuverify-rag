@@ -14,7 +14,12 @@ keywords = ["rag", "retrieval", "agents", "bm25", "document-ai"]
 dependencies = []
 
 [project.optional-dependencies]
-ui = ["gradio>=4.0"]
+ui = [
+    "gradio==4.44.1",
+    "fastapi>=0.112,<0.115",
+    "huggingface-hub<1.0",
+    "pydantic>=2.0,<2.10",
+]
 pdf = ["pypdf>=4.0"]
 docx = ["python-docx>=1.1"]
 dev = ["pytest>=8.0"]
