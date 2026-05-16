@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from sourceguard_rag.pipeline import SourceGuardPipeline
+from docuverify_rag.pipeline import DocuVerifyPipeline
 
 
 def answer_question(files: list[str], question: str) -> str:
@@ -9,7 +9,7 @@ def answer_question(files: list[str], question: str) -> str:
     if not question.strip():
         return "Ask a question."
 
-    pipeline = SourceGuardPipeline.from_files(files)
+    pipeline = DocuVerifyPipeline.from_files(files)
     answer = pipeline.ask(question)
     citations = "\n".join(f"- {citation}" for citation in answer.citations) or "- None"
     unsupported = "\n".join(f"- {claim}" for claim in answer.verification.unsupported_claims) or "- None"
@@ -31,8 +31,8 @@ def main() -> None:
     except ImportError as exc:
         raise RuntimeError("Install UI support with: pip install -e '.[ui]'") from exc
 
-    with gr.Blocks(title="SourceGuard RAG") as demo:
-        gr.Markdown("# SourceGuard RAG")
+    with gr.Blocks(title="DocuVerify") as demo:
+        gr.Markdown("# DocuVerify")
         gr.Markdown("Upload documents, ask a question, and get a verified answer with citations.")
         files = gr.File(
             label="Documents",

@@ -1,13 +1,13 @@
 from __future__ import annotations
 
-from sourceguard_rag.agents import RelevanceAgent, ResearchAgent, SelfCorrectionAgent, VerificationAgent
-from sourceguard_rag.chunking import WordChunker
-from sourceguard_rag.loaders import load_documents
-from sourceguard_rag.models import Answer, DocumentChunk
-from sourceguard_rag.retrieval import HybridRetriever
+from docuverify_rag.agents import RelevanceAgent, ResearchAgent, SelfCorrectionAgent, VerificationAgent
+from docuverify_rag.chunking import WordChunker
+from docuverify_rag.loaders import load_documents
+from docuverify_rag.models import Answer, DocumentChunk
+from docuverify_rag.retrieval import HybridRetriever
 
 
-class SourceGuardPipeline:
+class DocuVerifyPipeline:
     def __init__(
         self,
         chunks: list[DocumentChunk],
@@ -35,7 +35,7 @@ class SourceGuardPipeline:
         overlap: int = 35,
         top_k: int = 5,
         keyword_weight: float = 0.55,
-    ) -> "SourceGuardPipeline":
+    ) -> "DocuVerifyPipeline":
         documents = load_documents(paths)
         chunks = WordChunker(chunk_size=chunk_size, overlap=overlap).chunk(documents)
         return cls(chunks, top_k=top_k, keyword_weight=keyword_weight)

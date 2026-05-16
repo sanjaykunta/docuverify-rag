@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from sourceguard_rag.models import Document
-from sourceguard_rag.text import normalize
+from docuverify_rag.models import Document
+from docuverify_rag.text import normalize
 
 
 def load_document(path: str | Path) -> Document:

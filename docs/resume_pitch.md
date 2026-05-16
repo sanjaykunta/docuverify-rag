@@ -2,7 +2,7 @@
 
 ## Project Title
 
-SourceGuard RAG: Multi-Agent Document QA With Verification
+DocuVerify: Multi-Agent Document QA With Verification
 
 ## Short Description
 
@@ -21,5 +21,5 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev,ui]"
 pytest
-sourceguard ask "What was the Northstar facility uptime?" examples/acme_sustainability.txt
+docuverify ask "What was the Northstar facility uptime?" examples/acme_sustainability.txt
 ```

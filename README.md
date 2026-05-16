@@ -1,8 +1,8 @@
-# SourceGuard RAG
+# DocuVerify
 
-SourceGuard RAG is a resume-ready, local-first multi-agent retrieval system for answering questions over documents with citations and a verification pass. It is inspired by agentic RAG patterns: retrieve evidence, draft an answer, verify every claim against the retrieved sources, and correct unsupported output before returning it.
+DocuVerify is a resume-ready, local-first multi-agent retrieval system for answering questions over documents with citations and a verification pass. It is inspired by agentic RAG patterns: retrieve evidence, draft an answer, verify every claim against the retrieved sources, and correct unsupported output before returning it.
 
-Unlike a plain chatbot wrapper, SourceGuard emphasizes grounded answers. The default implementation is deterministic and runs without API keys, which makes it easy to test, demo, and extend with an LLM later.
+Unlike a plain chatbot wrapper, DocuVerify emphasizes grounded answers. The default implementation is deterministic and runs without API keys, which makes it easy to test, demo, and extend with an LLM later.
 
 ## Highlights
 
@@ -41,13 +41,13 @@ pytest
 Ask a question from the sample document:
 
 ```bash
-sourceguard ask "What was the Northstar facility uptime?" examples/acme_sustainability.txt
+docuverify ask "What was the Northstar facility uptime?" examples/acme_sustainability.txt
 ```
 
 Run the Gradio UI:
 
 ```bash
-sourceguard-ui
+docuverify-ui
 ```
 
 ## Example
@@ -65,8 +65,8 @@ supported=true confidence=0.72
 ## Project Structure
 
 ```text
-sourceguard-rag/
-  src/sourceguard_rag/
+docuverify-rag/
+  src/docuverify_rag/
     agents.py       # relevance, research, verification, correction agents
     chunking.py     # document chunking
     cli.py          # command line interface

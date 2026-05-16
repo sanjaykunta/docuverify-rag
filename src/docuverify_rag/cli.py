@@ -3,11 +3,11 @@ from __future__ import annotations
 import argparse
 import json
 
-from sourceguard_rag.pipeline import SourceGuardPipeline
+from docuverify_rag.pipeline import DocuVerifyPipeline
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Ask document-grounded questions with SourceGuard RAG.")
+    parser = argparse.ArgumentParser(description="Ask document-grounded questions with DocuVerify.")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     ask = subparsers.add_parser("ask", help="Ask a question over one or more documents.")
@@ -21,7 +21,7 @@ def build_parser() -> argparse.ArgumentParser:
 def main() -> None:
     args = build_parser().parse_args()
     if args.command == "ask":
-        pipeline = SourceGuardPipeline.from_files(args.documents, top_k=args.top_k)
+        pipeline = DocuVerifyPipeline.from_files(args.documents, top_k=args.top_k)
         answer = pipeline.ask(args.question)
         if args.json:
             print(

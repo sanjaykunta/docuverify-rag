@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from sourceguard_rag.models import Document, DocumentChunk
-from sourceguard_rag.text import normalize
+from docuverify_rag.models import Document, DocumentChunk
+from docuverify_rag.text import normalize
 
 
 class WordChunker:

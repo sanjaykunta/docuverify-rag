@@ -7,7 +7,7 @@ test:
 	pytest -q
 
 demo:
-	sourceguard ask "What was the Northstar facility uptime?" examples/acme_sustainability.txt
+	docuverify ask "What was the Northstar facility uptime?" examples/acme_sustainability.txt
 
 ui:
-	sourceguard-ui
+	docuverify-ui

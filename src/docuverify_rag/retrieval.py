@@ -4,8 +4,8 @@ import hashlib
 import math
 from collections import Counter, defaultdict
 
-from sourceguard_rag.models import DocumentChunk, RetrievalResult
-from sourceguard_rag.text import tokenize
+from docuverify_rag.models import DocumentChunk, RetrievalResult
+from docuverify_rag.text import tokenize
 
 
 class BM25Index:

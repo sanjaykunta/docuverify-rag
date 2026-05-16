@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from sourceguard_rag.models import RetrievalResult, VerificationReport
-from sourceguard_rag.text import split_sentences, tokenize
+from docuverify_rag.models import RetrievalResult, VerificationReport
+from docuverify_rag.text import split_sentences, tokenize
 
 
 @dataclass(frozen=True)

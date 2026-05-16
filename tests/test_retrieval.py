@@ -1,6 +1,6 @@
-from sourceguard_rag.chunking import WordChunker
-from sourceguard_rag.models import Document
-from sourceguard_rag.retrieval import HybridRetriever
+from docuverify_rag.chunking import WordChunker
+from docuverify_rag.models import Document
+from docuverify_rag.retrieval import HybridRetriever
 
 
 def test_hybrid_retriever_prioritizes_relevant_chunk() -> None:

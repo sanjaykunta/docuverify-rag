@@ -1,13 +1,13 @@
 from pathlib import Path
 
-from sourceguard_rag.pipeline import SourceGuardPipeline
+from docuverify_rag.pipeline import DocuVerifyPipeline
 
 
 EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "acme_sustainability.txt"
 
 
 def test_pipeline_returns_cited_supported_answer() -> None:
-    pipeline = SourceGuardPipeline.from_files([str(EXAMPLE)], chunk_size=70, overlap=10)
+    pipeline = DocuVerifyPipeline.from_files([str(EXAMPLE)], chunk_size=70, overlap=10)
 
     answer = pipeline.ask("What was the Northstar facility uptime?")
 
@@ -18,7 +18,7 @@ def test_pipeline_returns_cited_supported_answer() -> None:
 
 
 def test_pipeline_refuses_unrelated_question() -> None:
-    pipeline = SourceGuardPipeline.from_files([str(EXAMPLE)], chunk_size=70, overlap=10)
+    pipeline = DocuVerifyPipeline.from_files([str(EXAMPLE)], chunk_size=70, overlap=10)
 
     answer = pipeline.ask("What is the company's stock dividend in 2027?")
 
