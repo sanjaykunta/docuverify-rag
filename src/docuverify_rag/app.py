@@ -45,6 +45,9 @@ def answer_question(files: list[str], question: str) -> str:
 
 
 def _format_answer(text: str) -> str:
+    if _looks_like_structured_markdown(text):
+        return text
+
     claims = _split_cited_claims(text)
     if not claims:
         return text
@@ -56,6 +59,15 @@ def _format_answer(text: str) -> str:
             formatted.append(f"   - Source: `{citation}`")
         formatted.append("")
     return "\n".join(formatted).strip()
+
+
+def _looks_like_structured_markdown(text: str) -> bool:
+    bullet_lines = [
+        line
+        for line in text.splitlines()
+        if re.match(r"\s*(?:[-*]|\d+\.)\s+", line)
+    ]
+    return len(bullet_lines) >= 2
 
 
 def _split_cited_claims(text: str) -> list[tuple[str, str]]:
