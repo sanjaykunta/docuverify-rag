@@ -1,18 +1,18 @@
-# Resume Pitch
+# Project Overview
 
 ## Project Title
 
 DocuVerify: Multi-Agent Document QA With Verification
 
-## Short Description
+## Description
 
-Built an agentic RAG system that answers questions over documents using hybrid BM25/vector retrieval, optional Google Gemini synthesis, source citations, and a verification loop that removes unsupported claims.
+DocuVerify is an agentic RAG system that answers questions over documents using hybrid BM25/vector retrieval, optional Google Gemini synthesis, source citations, and a verification loop that removes unsupported claims.
 
-## Resume Bullets
+## Capabilities
 
 - Developed a Python multi-agent RAG pipeline with relevance classification, hybrid retrieval, Gemini answer synthesis, citation verification, and self-correction.
 - Implemented dependency-light BM25 and hashed vector search to support reproducible local demos without requiring API keys or hosted vector databases.
-- Added a CLI, optional Gradio UI, sample document corpus, automated tests, and GitHub Actions CI for a portfolio-ready developer workflow.
+- Added a CLI, optional Gradio UI, sample document corpus, automated tests, and GitHub Actions CI for reproducible development workflows.
 
 ## Demo Commands
 

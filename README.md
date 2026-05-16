@@ -1,6 +1,6 @@
 # DocuVerify
 
-DocuVerify is a resume-ready, local-first multi-agent retrieval system for answering questions over documents with citations and a verification pass. It is inspired by agentic RAG patterns: retrieve evidence, draft an answer, verify every claim against the retrieved sources, and correct unsupported output before returning it.
+DocuVerify is a local-first multi-agent retrieval system for answering questions over documents with citations and a verification pass. It is inspired by agentic RAG patterns: retrieve evidence, draft an answer, verify every claim against the retrieved sources, and correct unsupported output before returning it.
 
 Unlike a plain chatbot wrapper, DocuVerify emphasizes grounded answers. It can use Google Gemini for answer synthesis when `GOOGLE_API_KEY` is set, and falls back to deterministic local extraction when no API key is available.
 
@@ -93,7 +93,7 @@ docuverify-rag/
   examples/
 ```
 
-## Resume Bullets
+## Key Capabilities
 
 - Built a multi-agent RAG application that combines BM25 and vector retrieval to answer document questions with source citations.
 - Implemented a verification and self-correction loop that detects unsupported claims before responses are returned to users.
