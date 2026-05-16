@@ -58,12 +58,15 @@ class DocuVerifyPipeline:
                 question=question,
                 answer="The uploaded documents do not appear to contain enough evidence to answer this question.",
                 relevance=relevance,
+                model=self._model_name(),
+                provider_error=None,
                 citations=[],
                 retrievals=retrievals,
                 verification=report,
             )
 
         draft = self.research_agent.draft(question, retrievals)
+        provider_error = self.research_agent.last_provider_error
         report = self.verification_agent.verify(draft, retrievals)
         if not report.supported:
             draft = self.correction_agent.correct(draft, report)
@@ -73,7 +76,12 @@ class DocuVerifyPipeline:
             question=question,
             answer=draft.text,
             relevance=relevance,
+            model="local-extractive" if provider_error else self._model_name(),
+            provider_error=provider_error,
             citations=draft.citations,
             retrievals=retrievals,
             verification=report,
         )
+
+    def _model_name(self) -> str:
+        return self.llm_provider.name if self.llm_provider else "local-extractive"

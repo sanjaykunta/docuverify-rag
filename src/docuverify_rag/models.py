@@ -44,6 +44,8 @@ class Answer:
     question: str
     answer: str
     relevance: str
+    model: str
+    provider_error: str | None
     citations: list[str]
     retrievals: list[RetrievalResult]
     verification: VerificationReport

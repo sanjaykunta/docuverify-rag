@@ -24,7 +24,6 @@ def main() -> None:
     if args.command == "ask":
         pipeline = DocuVerifyPipeline.from_files(args.documents, top_k=args.top_k, use_llm=not args.no_llm)
         answer = pipeline.ask(args.question)
-        model = pipeline.llm_provider.name if pipeline.llm_provider else "local-extractive"
         if args.json:
             print(
                 json.dumps(
@@ -32,7 +31,8 @@ def main() -> None:
                         "question": answer.question,
                         "answer": answer.answer,
                         "relevance": answer.relevance,
-                        "model": model,
+                        "model": answer.model,
+                        "provider_error": answer.provider_error,
                         "citations": answer.citations,
                         "supported": answer.verification.supported,
                         "confidence": answer.verification.confidence,
@@ -46,7 +46,9 @@ def main() -> None:
         print(f"Question: {answer.question}\n")
         print(f"Answer:\n{answer.answer}\n")
         print(f"Relevance: {answer.relevance}")
-        print(f"Model: {model}")
+        print(f"Model: {answer.model}")
+        if answer.provider_error:
+            print("Provider warning: Gemini failed, so DocuVerify used local extraction.")
         print(f"Supported: {answer.verification.supported}")
         print(f"Confidence: {answer.verification.confidence}")
         if answer.citations:

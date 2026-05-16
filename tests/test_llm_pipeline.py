@@ -26,4 +26,30 @@ def test_pipeline_uses_configured_llm_provider() -> None:
 
     assert pipeline.llm_provider is not None
     assert answer.answer == "The Northstar facility reported 99.93 percent uptime [brief.txt#chunk-000]."
+    assert answer.model == "fake-gemini"
     assert answer.verification.supported
+
+
+class FailingLLMProvider:
+    name = "failing-gemini"
+
+    def synthesize(self, question: str, retrievals: list[RetrievalResult]) -> str:
+        raise RuntimeError("quota exceeded")
+
+
+def test_pipeline_falls_back_when_llm_provider_fails() -> None:
+    chunks = WordChunker(chunk_size=80, overlap=0).chunk(
+        [
+            Document(
+                source="brief.txt",
+                text="The Northstar facility reported 99.93 percent uptime during the 2025 reliability window.",
+            )
+        ]
+    )
+    pipeline = DocuVerifyPipeline(chunks, llm_provider=FailingLLMProvider())
+
+    answer = pipeline.ask("What was the Northstar facility uptime?")
+
+    assert answer.model == "local-extractive"
+    assert answer.provider_error == "quota exceeded"
+    assert "99.93 percent uptime" in answer.answer

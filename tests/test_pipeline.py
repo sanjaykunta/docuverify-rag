@@ -15,6 +15,7 @@ def test_pipeline_returns_cited_supported_answer() -> None:
     assert answer.citations
     assert answer.verification.supported
     assert answer.relevance == "CAN_ANSWER"
+    assert answer.model == "local-extractive"
 
 
 def test_pipeline_refuses_unrelated_question() -> None:

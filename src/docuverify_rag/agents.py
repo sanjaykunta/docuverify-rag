@@ -30,13 +30,18 @@ class RelevanceAgent:
 class ResearchAgent:
     def __init__(self, llm_provider: LLMProvider | None = None) -> None:
         self.llm_provider = llm_provider
+        self.last_provider_error: str | None = None
 
     def draft(self, question: str, retrievals: list[RetrievalResult], *, max_sentences: int = 4) -> DraftAnswer:
+        self.last_provider_error = None
         if self.llm_provider and retrievals:
-            generated = self.llm_provider.synthesize(question, retrievals)
-            citations = sorted({citation for sentence in split_sentences(generated) for citation in _extract_citations(sentence)})
-            if generated and citations:
-                return DraftAnswer(text=generated, citations=citations)
+            try:
+                generated = self.llm_provider.synthesize(question, retrievals)
+                citations = sorted({citation for sentence in split_sentences(generated) for citation in _extract_citations(sentence)})
+                if generated and citations:
+                    return DraftAnswer(text=generated, citations=citations)
+            except RuntimeError as exc:
+                self.last_provider_error = str(exc)
 
         question_terms = set(tokenize(question))
         candidates: list[tuple[float, str, str]] = []
