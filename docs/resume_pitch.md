@@ -6,11 +6,11 @@ DocuVerify: Multi-Agent Document QA With Verification
 
 ## Short Description
 
-Built a local-first agentic RAG system that answers questions over documents using hybrid BM25/vector retrieval, source citations, and a verification loop that removes unsupported claims.
+Built an agentic RAG system that answers questions over documents using hybrid BM25/vector retrieval, optional Google Gemini synthesis, source citations, and a verification loop that removes unsupported claims.
 
 ## Resume Bullets
 
-- Developed a Python multi-agent RAG pipeline with relevance classification, hybrid retrieval, answer drafting, citation verification, and self-correction.
+- Developed a Python multi-agent RAG pipeline with relevance classification, hybrid retrieval, Gemini answer synthesis, citation verification, and self-correction.
 - Implemented dependency-light BM25 and hashed vector search to support reproducible local demos without requiring API keys or hosted vector databases.
 - Added a CLI, optional Gradio UI, sample document corpus, automated tests, and GitHub Actions CI for a portfolio-ready developer workflow.
 
@@ -19,7 +19,7 @@ Built a local-first agentic RAG system that answers questions over documents usi
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -e ".[dev,ui]"
+pip install -e ".[dev,ui,pdf,docx]"
 pytest
 docuverify ask "What was the Northstar facility uptime?" examples/acme_sustainability.txt
 ```

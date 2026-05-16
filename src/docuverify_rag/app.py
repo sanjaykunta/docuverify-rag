@@ -13,6 +13,7 @@ def answer_question(files: list[str], question: str) -> str:
 
     pipeline = DocuVerifyPipeline.from_files(files)
     answer = pipeline.ask(question)
+    model = pipeline.llm_provider.name if pipeline.llm_provider else "local-extractive"
     answer_body = _format_answer(answer.answer)
     citations = "\n".join(f"- `{citation}`" for citation in answer.citations) or "- None"
     unsupported = "\n".join(f"- {claim}" for claim in answer.verification.unsupported_claims) or "- None"
@@ -23,6 +24,7 @@ def answer_question(files: list[str], question: str) -> str:
         f"| Check | Result |\n"
         f"| --- | --- |\n"
         f"| Relevance | `{answer.relevance}` |\n"
+        f"| Model | `{model}` |\n"
         f"| Supported | `{answer.verification.supported}` |\n"
         f"| Confidence | `{answer.verification.confidence}` |\n\n"
         f"## Citations\n{citations}\n\n"

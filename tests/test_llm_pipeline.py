@@ -1,0 +1,29 @@
+from docuverify_rag.chunking import WordChunker
+from docuverify_rag.models import Document, RetrievalResult
+from docuverify_rag.pipeline import DocuVerifyPipeline
+
+
+class FakeLLMProvider:
+    name = "fake-gemini"
+
+    def synthesize(self, question: str, retrievals: list[RetrievalResult]) -> str:
+        citation = retrievals[0].chunk.citation
+        return f"The Northstar facility reported 99.93 percent uptime [{citation}]."
+
+
+def test_pipeline_uses_configured_llm_provider() -> None:
+    chunks = WordChunker(chunk_size=80, overlap=0).chunk(
+        [
+            Document(
+                source="brief.txt",
+                text="The Northstar facility reported 99.93 percent uptime during the 2025 reliability window.",
+            )
+        ]
+    )
+    pipeline = DocuVerifyPipeline(chunks, llm_provider=FakeLLMProvider())
+
+    answer = pipeline.ask("What was the Northstar facility uptime?")
+
+    assert pipeline.llm_provider is not None
+    assert answer.answer == "The Northstar facility reported 99.93 percent uptime [brief.txt#chunk-000]."
+    assert answer.verification.supported

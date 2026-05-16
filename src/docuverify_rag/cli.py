@@ -14,6 +14,7 @@ def build_parser() -> argparse.ArgumentParser:
     ask.add_argument("question", help="Question to answer.")
     ask.add_argument("documents", nargs="+", help="Document paths: txt, md, pdf, or docx.")
     ask.add_argument("--top-k", type=int, default=5, help="Number of chunks to retrieve.")
+    ask.add_argument("--no-llm", action="store_true", help="Use local extractive answers even when Gemini is configured.")
     ask.add_argument("--json", action="store_true", help="Return machine-readable JSON.")
     return parser
 
@@ -21,8 +22,9 @@ def build_parser() -> argparse.ArgumentParser:
 def main() -> None:
     args = build_parser().parse_args()
     if args.command == "ask":
-        pipeline = DocuVerifyPipeline.from_files(args.documents, top_k=args.top_k)
+        pipeline = DocuVerifyPipeline.from_files(args.documents, top_k=args.top_k, use_llm=not args.no_llm)
         answer = pipeline.ask(args.question)
+        model = pipeline.llm_provider.name if pipeline.llm_provider else "local-extractive"
         if args.json:
             print(
                 json.dumps(
@@ -30,6 +32,7 @@ def main() -> None:
                         "question": answer.question,
                         "answer": answer.answer,
                         "relevance": answer.relevance,
+                        "model": model,
                         "citations": answer.citations,
                         "supported": answer.verification.supported,
                         "confidence": answer.verification.confidence,
@@ -43,6 +46,7 @@ def main() -> None:
         print(f"Question: {answer.question}\n")
         print(f"Answer:\n{answer.answer}\n")
         print(f"Relevance: {answer.relevance}")
+        print(f"Model: {model}")
         print(f"Supported: {answer.verification.supported}")
         print(f"Confidence: {answer.verification.confidence}")
         if answer.citations:

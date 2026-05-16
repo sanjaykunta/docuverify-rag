@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from docuverify_rag.llm import LLMProvider
 from docuverify_rag.models import RetrievalResult, VerificationReport
 from docuverify_rag.text import split_sentences, tokenize
 
@@ -27,7 +28,16 @@ class RelevanceAgent:
 
 
 class ResearchAgent:
+    def __init__(self, llm_provider: LLMProvider | None = None) -> None:
+        self.llm_provider = llm_provider
+
     def draft(self, question: str, retrievals: list[RetrievalResult], *, max_sentences: int = 4) -> DraftAnswer:
+        if self.llm_provider and retrievals:
+            generated = self.llm_provider.synthesize(question, retrievals)
+            citations = sorted({citation for sentence in split_sentences(generated) for citation in _extract_citations(sentence)})
+            if generated and citations:
+                return DraftAnswer(text=generated, citations=citations)
+
         question_terms = set(tokenize(question))
         candidates: list[tuple[float, str, str]] = []
 

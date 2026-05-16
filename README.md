@@ -2,7 +2,7 @@
 
 DocuVerify is a resume-ready, local-first multi-agent retrieval system for answering questions over documents with citations and a verification pass. It is inspired by agentic RAG patterns: retrieve evidence, draft an answer, verify every claim against the retrieved sources, and correct unsupported output before returning it.
 
-Unlike a plain chatbot wrapper, DocuVerify emphasizes grounded answers. The default implementation is deterministic and runs without API keys, which makes it easy to test, demo, and extend with an LLM later.
+Unlike a plain chatbot wrapper, DocuVerify emphasizes grounded answers. It can use Google Gemini for answer synthesis when `GOOGLE_API_KEY` is set, and falls back to deterministic local extraction when no API key is available.
 
 ## Highlights
 
@@ -10,6 +10,7 @@ Unlike a plain chatbot wrapper, DocuVerify emphasizes grounded answers. The defa
 - Multi-agent pipeline with relevance checking, research, verification, and self-correction.
 - Source-backed answers with chunk-level citations.
 - Hallucination guardrails that flag or remove unsupported claims.
+- Optional Google Gemini synthesis for higher-quality summaries and structured answers.
 - CLI for fast demos and an optional Gradio app for a web UI.
 - Unit tests covering retrieval quality and verification behavior.
 
@@ -34,9 +35,24 @@ flowchart LR
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -e ".[dev,ui]"
+pip install -e ".[dev,ui,pdf,docx]"
 pytest
 ```
+
+To enable Gemini, create a `.env` file:
+
+```bash
+cp .env.example .env
+```
+
+Then add your Gemini API key:
+
+```text
+GOOGLE_API_KEY=your_google_api_key_here
+GEMINI_MODEL=gemini-2.0-flash
+```
+
+Without `GOOGLE_API_KEY`, DocuVerify automatically uses its local extractive answer mode.
 
 Ask a question from the sample document:
 
@@ -85,7 +101,7 @@ docuverify-rag/
 
 ## Extending With an LLM
 
-The default `ResearchAgent` is extractive so the project can run anywhere. To add an LLM, replace `ResearchAgent.draft()` with a model call that receives the retrieved chunks and returns cited claims. Keep the `VerificationAgent` unchanged so generated claims still have to pass grounding checks.
+The `ResearchAgent` uses Gemini through Google's `generateContent` API when configured. It sends only the retrieved chunks to Gemini and instructs the model to answer with exact citation IDs. The `VerificationAgent` still checks generated claims against the retrieved evidence before the answer is shown.
 
 ## License
 
