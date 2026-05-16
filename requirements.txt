@@ -1,0 +1,4 @@
+# Core project has no mandatory third-party runtime dependencies.
+# Install extras for optional features:
+#   pip install -e ".[dev,ui,pdf,docx]"
+-e ".[dev,ui,pdf,docx]"

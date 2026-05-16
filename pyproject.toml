@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sourceguard-rag"
+version = "0.1.0"
+description = "Local-first multi-agent RAG with hybrid retrieval, citation verification, and self-correction."
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+authors = [{name = "Sanjay Kunta"}]
+keywords = ["rag", "retrieval", "agents", "bm25", "document-ai"]
+dependencies = []
+
+[project.optional-dependencies]
+ui = ["gradio>=4.0"]
+pdf = ["pypdf>=4.0"]
+docx = ["python-docx>=1.1"]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+sourceguard = "sourceguard_rag.cli:main"
+sourceguard-ui = "sourceguard_rag.app:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

@@ -1,0 +1,13 @@
+ACME Cloud Sustainability and Reliability Brief 2025
+
+ACME Cloud operated three regional facilities during the 2025 reporting period: Northstar, Harbor, and Mesa. The Northstar facility reported 99.93 percent uptime during the 2025 reliability window, measured across customer-facing compute, storage, and networking services.
+
+Northstar also reduced cooling energy intensity by 11.8 percent compared with the 2024 baseline. The reduction came from evaporative cooling optimization, server inlet temperature tuning, and predictive maintenance on air handlers.
+
+The Harbor facility reached 74 percent carbon-free energy on an hourly matching basis in the fourth quarter of 2025. Harbor did not reach the corporate target of 80 percent carbon-free energy because one contracted solar project was delayed.
+
+Mesa processed 2.4 million inference requests for the internal document intelligence platform in December 2025. Median retrieval latency for the platform was 186 milliseconds, while the p95 latency was 442 milliseconds.
+
+The document intelligence platform used a two-stage retrieval strategy. First, it ran keyword search to catch exact terminology in policy documents. Second, it used vector similarity to retrieve semantically related passages that did not share exact keywords.
+
+ACME's audit team required every automated answer to include citations. Claims without source support were routed to a review queue instead of being shown to external users.
