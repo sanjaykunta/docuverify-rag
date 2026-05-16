@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import re
+
 from docuverify_rag.pipeline import DocuVerifyPipeline
 
 
@@ -11,18 +13,47 @@ def answer_question(files: list[str], question: str) -> str:
 
     pipeline = DocuVerifyPipeline.from_files(files)
     answer = pipeline.ask(question)
-    citations = "\n".join(f"- {citation}" for citation in answer.citations) or "- None"
+    answer_body = _format_answer(answer.answer)
+    citations = "\n".join(f"- `{citation}`" for citation in answer.citations) or "- None"
     unsupported = "\n".join(f"- {claim}" for claim in answer.verification.unsupported_claims) or "- None"
 
     return (
-        f"## Answer\n{answer.answer}\n\n"
+        f"## Answer\n\n{answer_body}\n\n"
         f"## Verification\n"
-        f"- Relevance: {answer.relevance}\n"
-        f"- Supported: {answer.verification.supported}\n"
-        f"- Confidence: {answer.verification.confidence}\n\n"
+        f"| Check | Result |\n"
+        f"| --- | --- |\n"
+        f"| Relevance | `{answer.relevance}` |\n"
+        f"| Supported | `{answer.verification.supported}` |\n"
+        f"| Confidence | `{answer.verification.confidence}` |\n\n"
         f"## Citations\n{citations}\n\n"
         f"## Unsupported Claims\n{unsupported}"
     )
+
+
+def _format_answer(text: str) -> str:
+    claims = _split_cited_claims(text)
+    if not claims:
+        return text
+
+    formatted: list[str] = []
+    for index, (claim, citation) in enumerate(claims, start=1):
+        formatted.append(f"{index}. {claim}")
+        if citation:
+            formatted.append(f"   - Source: `{citation}`")
+        formatted.append("")
+    return "\n".join(formatted).strip()
+
+
+def _split_cited_claims(text: str) -> list[tuple[str, str]]:
+    pattern = re.compile(r"\s*(.*?)(?:\s*\[([^\]]+)\])([.!?])(?=\s|$)")
+    claims: list[tuple[str, str]] = []
+    for match in pattern.finditer(text):
+        claim = " ".join(match.group(1).split())
+        citation = match.group(2).strip()
+        punctuation = match.group(3)
+        if claim:
+            claims.append((f"{claim}{punctuation}", citation))
+    return claims
 
 
 def main() -> None:
@@ -31,7 +62,22 @@ def main() -> None:
     except ImportError as exc:
         raise RuntimeError("Install UI support with: pip install -e '.[ui]'") from exc
 
-    with gr.Blocks(title="DocuVerify") as demo:
+    css = """
+    .docuverify-output {
+        line-height: 1.65;
+    }
+    .docuverify-output ol {
+        padding-left: 1.5rem;
+    }
+    .docuverify-output li {
+        margin-bottom: 0.6rem;
+    }
+    .docuverify-output table {
+        margin-top: 0.75rem;
+    }
+    """
+
+    with gr.Blocks(title="DocuVerify", css=css) as demo:
         gr.Markdown("# DocuVerify")
         gr.Markdown("Upload documents, ask a question, and get a verified answer with citations.")
         files = gr.File(
@@ -42,7 +88,7 @@ def main() -> None:
         )
         question = gr.Textbox(label="Question", placeholder="What did the document say about uptime?")
         submit = gr.Button("Ask", variant="primary")
-        output = gr.Markdown()
+        output = gr.Markdown(elem_classes=["docuverify-output"])
         submit.click(answer_question, inputs=[files, question], outputs=output)
 
     demo.launch(server_name="127.0.0.1", server_port=7860)
