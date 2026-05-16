@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import hashlib
 import math
 from collections import Counter, defaultdict
 
@@ -52,20 +51,18 @@ class HashVectorIndex:
         query_vector = self._vectorize(query)
         return [self._cosine(query_vector, vector) for vector in self.vectors]
 
-    def _vectorize(self, text: str) -> dict[int, float]:
+    def _vectorize(self, text: str) -> dict[str, float]:
         counts = Counter(tokenize(text))
         if not counts:
             return {}
         norm = math.sqrt(sum(value * value for value in counts.values())) or 1.0
-        vector: dict[int, float] = defaultdict(float)
+        vector: dict[str, float] = defaultdict(float)
         for token, count in counts.items():
-            digest = hashlib.sha1(token.encode("utf-8")).hexdigest()
-            index = int(digest, 16) % self.dimensions
-            vector[index] += count / norm
+            vector[token] += count / norm
         return dict(vector)
 
     @staticmethod
-    def _cosine(left: dict[int, float], right: dict[int, float]) -> float:
+    def _cosine(left: dict[str, float], right: dict[str, float]) -> float:
         if not left or not right:
             return 0.0
         if len(left) > len(right):
