@@ -53,3 +53,29 @@ def test_pipeline_falls_back_when_llm_provider_fails() -> None:
     assert answer.model == "local-extractive"
     assert answer.provider_error == "quota exceeded"
     assert "99.93 percent uptime" in answer.answer
+
+
+class WeaklySupportedLLMProvider:
+    name = "weak-gemini"
+
+    def synthesize(self, question: str, retrievals: list[RetrievalResult]) -> str:
+        citation = retrievals[0].chunk.citation
+        return f"- Northstar is an AI infrastructure project with broad impact [{citation}]."
+
+
+def test_pipeline_preserves_cited_llm_answer_when_local_verifier_is_strict() -> None:
+    chunks = WordChunker(chunk_size=80, overlap=0).chunk(
+        [
+            Document(
+                source="brief.txt",
+                text="The Northstar facility reported 99.93 percent uptime during the 2025 reliability window.",
+            )
+        ]
+    )
+    pipeline = DocuVerifyPipeline(chunks, llm_provider=WeaklySupportedLLMProvider())
+
+    answer = pipeline.ask("What was the Northstar facility uptime?")
+
+    assert "Northstar is an AI infrastructure project" in answer.answer
+    assert answer.citations == ["brief.txt#chunk-000"]
+    assert answer.verification.warning is not None

@@ -37,6 +37,7 @@ class VerificationReport:
     confidence: float
     unsupported_claims: list[str]
     notes: list[str]
+    warning: str | None = None
 
 
 @dataclass(frozen=True)

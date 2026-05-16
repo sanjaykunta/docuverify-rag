@@ -119,6 +119,7 @@ Rules:
 - If the evidence does not answer the question, say that the documents do not contain enough evidence.
 - Do not use outside knowledge.
 - Prefer concise bullets for lists, comparisons, projects, skills, or timelines.
+- For resume project questions, group the answer by project name and include technologies plus impact when available.
 - Every factual claim must end with a citation in square brackets using the exact source id provided, for example [resume.docx#chunk-003].
 - Do not invent citation ids.
 

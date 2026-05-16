@@ -22,6 +22,11 @@ def answer_question(files: list[str], question: str) -> str:
         if answer.provider_error
         else ""
     )
+    verification_warning = (
+        f"\n\n> {answer.verification.warning}\n"
+        if answer.verification.warning
+        else ""
+    )
 
     return (
         f"## Answer\n\n{answer_body}\n\n"
@@ -33,6 +38,7 @@ def answer_question(files: list[str], question: str) -> str:
         f"| Model | `{answer.model}` |\n"
         f"| Supported | `{answer.verification.supported}` |\n"
         f"| Confidence | `{answer.verification.confidence}` |\n\n"
+        f"{verification_warning}"
         f"## Citations\n{citations}\n\n"
         f"## Unsupported Claims\n{unsupported}"
     )

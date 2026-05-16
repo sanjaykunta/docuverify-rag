@@ -7,7 +7,7 @@ EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "acme_sustainabilit
 
 
 def test_pipeline_returns_cited_supported_answer() -> None:
-    pipeline = DocuVerifyPipeline.from_files([str(EXAMPLE)], chunk_size=70, overlap=10)
+    pipeline = DocuVerifyPipeline.from_files([str(EXAMPLE)], chunk_size=70, overlap=10, use_llm=False)
 
     answer = pipeline.ask("What was the Northstar facility uptime?")
 
@@ -19,7 +19,7 @@ def test_pipeline_returns_cited_supported_answer() -> None:
 
 
 def test_pipeline_refuses_unrelated_question() -> None:
-    pipeline = DocuVerifyPipeline.from_files([str(EXAMPLE)], chunk_size=70, overlap=10)
+    pipeline = DocuVerifyPipeline.from_files([str(EXAMPLE)], chunk_size=70, overlap=10, use_llm=False)
 
     answer = pipeline.ask("What is the company's stock dividend in 2027?")
 
