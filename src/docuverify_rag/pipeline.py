@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from docuverify_rag.agents import RelevanceAgent, ResearchAgent, SelfCorrectionAgent, VerificationAgent
-from docuverify_rag.chunking import WordChunker
+from docuverify_rag.chunking import LangChainChunker
 from docuverify_rag.llm import LLMProvider, provider_from_env
 from docuverify_rag.loaders import load_documents
 from docuverify_rag.models import Answer, DocumentChunk, VerificationReport
@@ -34,14 +34,14 @@ class DocuVerifyPipeline:
         cls,
         paths: list[str],
         *,
-        chunk_size: int = 180,
-        overlap: int = 35,
+        chunk_size: int = 1200,
+        overlap: int = 180,
         top_k: int = 5,
         keyword_weight: float = 0.55,
         use_llm: bool = True,
     ) -> "DocuVerifyPipeline":
         documents = load_documents(paths)
-        chunks = WordChunker(chunk_size=chunk_size, overlap=overlap).chunk(documents)
+        chunks = LangChainChunker(chunk_size=chunk_size, overlap=overlap).chunk(documents)
         llm_provider = provider_from_env() if use_llm else None
         return cls(chunks, top_k=top_k, keyword_weight=keyword_weight, llm_provider=llm_provider)
 

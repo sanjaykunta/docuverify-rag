@@ -1,4 +1,4 @@
-from docuverify_rag.chunking import WordChunker
+from docuverify_rag.chunking import LangChainChunker
 from docuverify_rag.models import Document, RetrievalResult
 from docuverify_rag.pipeline import DocuVerifyPipeline
 
@@ -12,7 +12,7 @@ class FakeLLMProvider:
 
 
 def test_pipeline_uses_configured_llm_provider() -> None:
-    chunks = WordChunker(chunk_size=80, overlap=0).chunk(
+    chunks = LangChainChunker(chunk_size=160, overlap=0).chunk(
         [
             Document(
                 source="brief.txt",
@@ -38,7 +38,7 @@ class FailingLLMProvider:
 
 
 def test_pipeline_falls_back_when_llm_provider_fails() -> None:
-    chunks = WordChunker(chunk_size=80, overlap=0).chunk(
+    chunks = LangChainChunker(chunk_size=160, overlap=0).chunk(
         [
             Document(
                 source="brief.txt",
@@ -64,7 +64,7 @@ class WeaklySupportedLLMProvider:
 
 
 def test_pipeline_preserves_cited_llm_answer_when_local_verifier_is_strict() -> None:
-    chunks = WordChunker(chunk_size=80, overlap=0).chunk(
+    chunks = LangChainChunker(chunk_size=160, overlap=0).chunk(
         [
             Document(
                 source="brief.txt",

@@ -6,7 +6,8 @@ Unlike a plain chatbot wrapper, DocuVerify emphasizes grounded answers. It can u
 
 ## Highlights
 
-- Hybrid retrieval that blends BM25 keyword scoring with hashed vector similarity.
+- LangChain-powered chunking with `RecursiveCharacterTextSplitter`.
+- Hybrid retrieval that blends LangChain BM25 keyword search with vector similarity through `EnsembleRetriever`.
 - Multi-agent pipeline with relevance checking, research, verification, and self-correction.
 - Source-backed answers with chunk-level citations.
 - Hallucination guardrails that flag or remove unsupported claims.
@@ -84,11 +85,11 @@ supported=true confidence=0.72
 docuverify-rag/
   src/docuverify_rag/
     agents.py       # relevance, research, verification, correction agents
-    chunking.py     # document chunking
+    chunking.py     # LangChain recursive text splitting
     cli.py          # command line interface
     loaders.py      # text, markdown, PDF, and DOCX loading
     pipeline.py     # end-to-end orchestration
-    retrieval.py    # BM25 + vector hybrid retriever
+    retrieval.py    # LangChain BM25 + vector hybrid retriever
   tests/
   examples/
 ```

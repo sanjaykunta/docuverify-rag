@@ -1,4 +1,4 @@
-from docuverify_rag.chunking import WordChunker
+from docuverify_rag.chunking import LangChainChunker
 from docuverify_rag.models import Document
 from docuverify_rag.retrieval import HybridRetriever
 
@@ -13,7 +13,7 @@ def test_hybrid_retriever_prioritizes_relevant_chunk() -> None:
             ),
         )
     ]
-    chunks = WordChunker(chunk_size=8, overlap=0).chunk(documents)
+    chunks = LangChainChunker(chunk_size=120, overlap=0).chunk(documents)
     retriever = HybridRetriever(chunks)
 
     results = retriever.retrieve("What was Northstar uptime?", top_k=1)
@@ -23,11 +23,11 @@ def test_hybrid_retriever_prioritizes_relevant_chunk() -> None:
 
 
 def test_hybrid_retriever_returns_zero_scores_for_no_overlap() -> None:
-    chunks = WordChunker(chunk_size=20, overlap=0).chunk(
+    chunks = LangChainChunker(chunk_size=120, overlap=0).chunk(
         [Document(source="brief.txt", text="Cooling intensity improved at Northstar.")]
     )
     retriever = HybridRetriever(chunks)
 
-    result = retriever.retrieve("shareholder dividend policy", top_k=1)[0]
+    results = retriever.retrieve("shareholder dividend policy", top_k=1)
 
-    assert result.score == 0
+    assert results == []
