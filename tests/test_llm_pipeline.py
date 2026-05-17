@@ -36,6 +36,7 @@ def test_pipeline_uses_configured_llm_provider() -> None:
     assert pipeline.llm_provider is not None
     assert answer.answer == "The Northstar facility reported 99.93 percent uptime [brief.txt#chunk-000]."
     assert answer.model == "fake-gemini"
+    assert answer.agent_framework == "crewai"
     assert answer.verification.supported
 
 

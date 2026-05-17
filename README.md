@@ -1,6 +1,6 @@
 # DocuVerify
 
-DocuVerify is a local-first multi-agent retrieval system for answering questions over documents with citations and a verification pass. It is inspired by agentic RAG patterns: retrieve evidence, draft an answer, verify every claim against the retrieved sources, and correct unsupported output before returning it.
+DocuVerify is a CrewAI-orchestrated multi-agent retrieval system for answering questions over documents with citations and a verification pass. It is inspired by agentic RAG patterns: retrieve evidence, draft an answer, verify every claim against the retrieved sources, and correct unsupported output before returning it.
 
 Unlike a plain chatbot wrapper, DocuVerify emphasizes grounded answers. It uses OpenAI embeddings for semantic retrieval and can use Google Gemini for answer synthesis when `GOOGLE_API_KEY` is set.
 
@@ -8,7 +8,7 @@ Unlike a plain chatbot wrapper, DocuVerify emphasizes grounded answers. It uses 
 
 - LangChain-powered chunking with `RecursiveCharacterTextSplitter`.
 - Hybrid retrieval that blends LangChain BM25 keyword search with OpenAI vector similarity through `EnsembleRetriever`.
-- Multi-agent pipeline with relevance checking, research, verification, and self-correction.
+- CrewAI agent workflow with relevance checking, research, verification, and self-correction agents.
 - Source-backed answers with chunk-level citations.
 - Hallucination guardrails that flag or remove unsupported claims.
 - Optional Google Gemini synthesis and OpenAI `text-embedding-3-small` embeddings.
@@ -34,11 +34,13 @@ flowchart LR
 ## Quick Start
 
 ```bash
-python3 -m venv .venv
+python3.11 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev,ui,pdf,docx]"
 pytest
 ```
+
+CrewAI requires Python 3.10 or newer; Python 3.11 is recommended for local setup.
 
 To enable Gemini, create a `.env` file:
 
@@ -94,6 +96,7 @@ docuverify-rag/
     agents.py       # relevance, research, verification, correction agents
     chunking.py     # LangChain recursive text splitting
     cli.py          # command line interface
+    crew.py         # CrewAI agent and task workflow
     loaders.py      # text, markdown, PDF, and DOCX loading
     pipeline.py     # end-to-end orchestration
     embeddings.py   # OpenAI embeddings provider
@@ -104,7 +107,7 @@ docuverify-rag/
 
 ## Key Capabilities
 
-- Built a multi-agent RAG application that combines BM25 and OpenAI vector retrieval to answer document questions with source citations.
+- Built a CrewAI-orchestrated multi-agent RAG application that combines BM25 and OpenAI vector retrieval to answer document questions with source citations.
 - Implemented a verification and self-correction loop that detects unsupported claims before responses are returned to users.
 - Packaged the system as a tested Python project with CLI and Gradio interfaces for reproducible demos.
 

@@ -28,6 +28,7 @@ def test_pipeline_returns_cited_supported_answer() -> None:
     assert answer.relevance == "CAN_ANSWER"
     assert answer.model == "local-extractive"
     assert answer.embedding_model == "test:embeddings"
+    assert answer.agent_framework == "crewai"
 
 
 def test_pipeline_refuses_unrelated_question() -> None:

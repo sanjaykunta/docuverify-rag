@@ -36,6 +36,7 @@ def answer_question(files: list[str], question: str) -> str:
         f"| Check | Result |\n"
         f"| --- | --- |\n"
         f"| Relevance | `{answer.relevance}` |\n"
+        f"| Agents | `{answer.agent_framework}` |\n"
         f"| Model | `{answer.model}` |\n"
         f"| Embeddings | `{answer.embedding_model}` |\n"
         f"| Supported | `{answer.verification.supported}` |\n"

@@ -7,7 +7,7 @@ name = "docuverify-rag"
 version = "0.1.0"
 description = "Local-first multi-agent RAG with hybrid retrieval, citation verification, and self-correction."
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10,<3.14"
 license = {text = "MIT"}
 authors = [{name = "Sanjay Kunta"}]
 keywords = ["rag", "retrieval", "agents", "bm25", "document-ai"]
@@ -16,15 +16,16 @@ dependencies = [
     "langchain-community>=0.3,<0.4",
     "langchain-openai>=0.3,<0.4",
     "langchain-text-splitters>=0.3,<0.4",
+    "crewai>=1.14,<1.15",
     "rank-bm25>=0.2.2",
 ]
 
 [project.optional-dependencies]
 ui = [
-    "gradio==4.44.1",
-    "fastapi>=0.112,<0.115",
-    "huggingface-hub<1.0",
-    "pydantic>=2.0,<2.10",
+    "gradio>=5,<6",
+    "fastapi>=0.115",
+    "pydantic>=2.10",
+    "aiofiles>=24.1,<25",
 ]
 pdf = ["pypdf>=4.0"]
 docx = ["python-docx>=1.1"]
@@ -41,3 +42,6 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+filterwarnings = [
+    "ignore:deprecated:DeprecationWarning",
+]

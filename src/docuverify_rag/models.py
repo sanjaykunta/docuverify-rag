@@ -47,6 +47,7 @@ class Answer:
     relevance: str
     model: str
     embedding_model: str
+    agent_framework: str
     provider_error: str | None
     citations: list[str]
     retrievals: list[RetrievalResult]

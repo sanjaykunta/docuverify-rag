@@ -31,6 +31,7 @@ def main() -> None:
                         "question": answer.question,
                         "answer": answer.answer,
                         "relevance": answer.relevance,
+                        "agent_framework": answer.agent_framework,
                         "model": answer.model,
                         "embedding_model": answer.embedding_model,
                         "provider_error": answer.provider_error,
@@ -47,6 +48,7 @@ def main() -> None:
         print(f"Question: {answer.question}\n")
         print(f"Answer:\n{answer.answer}\n")
         print(f"Relevance: {answer.relevance}")
+        print(f"Agents: {answer.agent_framework}")
         print(f"Model: {answer.model}")
         print(f"Embeddings: {answer.embedding_model}")
         if answer.provider_error:
