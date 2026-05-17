@@ -1,6 +1,11 @@
 from docuverify_rag.chunking import LangChainChunker
 from docuverify_rag.models import Document, RetrievalResult
 from docuverify_rag.pipeline import DocuVerifyPipeline
+from tests.fakes import FakeEmbeddings
+
+
+def _embeddings_for_chunks(chunks):
+    return FakeEmbeddings.from_texts([chunk.text for chunk in chunks])
 
 
 class FakeLLMProvider:
@@ -20,7 +25,11 @@ def test_pipeline_uses_configured_llm_provider() -> None:
             )
         ]
     )
-    pipeline = DocuVerifyPipeline(chunks, llm_provider=FakeLLMProvider())
+    pipeline = DocuVerifyPipeline(
+        chunks,
+        llm_provider=FakeLLMProvider(),
+        embeddings=_embeddings_for_chunks(chunks),
+    )
 
     answer = pipeline.ask("What was the Northstar facility uptime?")
 
@@ -46,7 +55,11 @@ def test_pipeline_falls_back_when_llm_provider_fails() -> None:
             )
         ]
     )
-    pipeline = DocuVerifyPipeline(chunks, llm_provider=FailingLLMProvider())
+    pipeline = DocuVerifyPipeline(
+        chunks,
+        llm_provider=FailingLLMProvider(),
+        embeddings=_embeddings_for_chunks(chunks),
+    )
 
     answer = pipeline.ask("What was the Northstar facility uptime?")
 
@@ -72,7 +85,11 @@ def test_pipeline_preserves_cited_llm_answer_when_local_verifier_is_strict() -> 
             )
         ]
     )
-    pipeline = DocuVerifyPipeline(chunks, llm_provider=WeaklySupportedLLMProvider())
+    pipeline = DocuVerifyPipeline(
+        chunks,
+        llm_provider=WeaklySupportedLLMProvider(),
+        embeddings=_embeddings_for_chunks(chunks),
+    )
 
     answer = pipeline.ask("What was the Northstar facility uptime?")
 

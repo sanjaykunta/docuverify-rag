@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+from langchain_core.embeddings import Embeddings
+
 from docuverify_rag.agents import RelevanceAgent, ResearchAgent, SelfCorrectionAgent, VerificationAgent
 from docuverify_rag.chunking import LangChainChunker
+from docuverify_rag.embeddings import embeddings_from_env
 from docuverify_rag.llm import LLMProvider, provider_from_env
 from docuverify_rag.loaders import load_documents
 from docuverify_rag.models import Answer, DocumentChunk, VerificationReport
@@ -16,6 +19,7 @@ class DocuVerifyPipeline:
         top_k: int = 5,
         keyword_weight: float = 0.55,
         llm_provider: LLMProvider | None = None,
+        embeddings: Embeddings | None = None,
     ) -> None:
         if not chunks:
             raise ValueError("At least one document chunk is required")
@@ -23,7 +27,11 @@ class DocuVerifyPipeline:
         self.chunks = chunks
         self.top_k = top_k
         self.llm_provider = llm_provider
-        self.retriever = HybridRetriever(chunks, keyword_weight=keyword_weight)
+        self.retriever = HybridRetriever(
+            chunks,
+            embeddings=embeddings or embeddings_from_env(),
+            keyword_weight=keyword_weight,
+        )
         self.relevance_agent = RelevanceAgent()
         self.research_agent = ResearchAgent(llm_provider=llm_provider)
         self.verification_agent = VerificationAgent()
@@ -39,11 +47,18 @@ class DocuVerifyPipeline:
         top_k: int = 5,
         keyword_weight: float = 0.55,
         use_llm: bool = True,
+        embeddings: Embeddings | None = None,
     ) -> "DocuVerifyPipeline":
         documents = load_documents(paths)
         chunks = LangChainChunker(chunk_size=chunk_size, overlap=overlap).chunk(documents)
         llm_provider = provider_from_env() if use_llm else None
-        return cls(chunks, top_k=top_k, keyword_weight=keyword_weight, llm_provider=llm_provider)
+        return cls(
+            chunks,
+            top_k=top_k,
+            keyword_weight=keyword_weight,
+            llm_provider=llm_provider,
+            embeddings=embeddings or embeddings_from_env(),
+        )
 
     def ask(self, question: str) -> Answer:
         retrievals = self.retriever.retrieve(question, top_k=self.top_k)
@@ -59,6 +74,7 @@ class DocuVerifyPipeline:
                 answer="The uploaded documents do not appear to contain enough evidence to answer this question.",
                 relevance=relevance,
                 model=self._model_name(),
+                embedding_model=self.retriever.embedding_model,
                 provider_error=None,
                 citations=[],
                 retrievals=retrievals,
@@ -89,6 +105,7 @@ class DocuVerifyPipeline:
             answer=draft.text,
             relevance=relevance,
             model="local-extractive" if provider_error else self._model_name(),
+            embedding_model=self.retriever.embedding_model,
             provider_error=provider_error,
             citations=draft.citations,
             retrievals=retrievals,

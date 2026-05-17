@@ -2,16 +2,16 @@
 
 DocuVerify is a local-first multi-agent retrieval system for answering questions over documents with citations and a verification pass. It is inspired by agentic RAG patterns: retrieve evidence, draft an answer, verify every claim against the retrieved sources, and correct unsupported output before returning it.
 
-Unlike a plain chatbot wrapper, DocuVerify emphasizes grounded answers. It can use Google Gemini for answer synthesis when `GOOGLE_API_KEY` is set, and falls back to deterministic local extraction when no API key is available.
+Unlike a plain chatbot wrapper, DocuVerify emphasizes grounded answers. It uses OpenAI embeddings for semantic retrieval and can use Google Gemini for answer synthesis when `GOOGLE_API_KEY` is set.
 
 ## Highlights
 
 - LangChain-powered chunking with `RecursiveCharacterTextSplitter`.
-- Hybrid retrieval that blends LangChain BM25 keyword search with vector similarity through `EnsembleRetriever`.
+- Hybrid retrieval that blends LangChain BM25 keyword search with OpenAI vector similarity through `EnsembleRetriever`.
 - Multi-agent pipeline with relevance checking, research, verification, and self-correction.
 - Source-backed answers with chunk-level citations.
 - Hallucination guardrails that flag or remove unsupported claims.
-- Optional Google Gemini synthesis for higher-quality summaries and structured answers.
+- Optional Google Gemini synthesis and OpenAI `text-embedding-3-small` embeddings.
 - CLI for fast demos and an optional Gradio app for a web UI.
 - Unit tests covering retrieval quality and verification behavior.
 
@@ -53,7 +53,14 @@ GOOGLE_API_KEY=your_google_api_key_here
 GEMINI_MODEL=gemini-2.5-flash
 ```
 
-Without `GOOGLE_API_KEY`, DocuVerify automatically uses its local extractive answer mode.
+Add your OpenAI embedding key:
+
+```text
+OPENAI_API_KEY=your_openai_api_key_here
+OPENAI_EMBEDDING_MODEL=text-embedding-3-small
+```
+
+Without `GOOGLE_API_KEY`, DocuVerify automatically uses its local extractive answer mode for answer drafting. `OPENAI_API_KEY` is required for vector retrieval.
 
 Ask a question from the sample document:
 
@@ -89,6 +96,7 @@ docuverify-rag/
     cli.py          # command line interface
     loaders.py      # text, markdown, PDF, and DOCX loading
     pipeline.py     # end-to-end orchestration
+    embeddings.py   # OpenAI embeddings provider
     retrieval.py    # LangChain BM25 + vector hybrid retriever
   tests/
   examples/
@@ -96,13 +104,13 @@ docuverify-rag/
 
 ## Key Capabilities
 
-- Built a multi-agent RAG application that combines BM25 and vector retrieval to answer document questions with source citations.
+- Built a multi-agent RAG application that combines BM25 and OpenAI vector retrieval to answer document questions with source citations.
 - Implemented a verification and self-correction loop that detects unsupported claims before responses are returned to users.
 - Packaged the system as a tested Python project with CLI and Gradio interfaces for reproducible demos.
 
 ## Extending With an LLM
 
-The `ResearchAgent` uses Gemini through Google's `generateContent` API when configured. It sends only the retrieved chunks to Gemini and instructs the model to answer with exact citation IDs. The `VerificationAgent` still checks generated claims against the retrieved evidence before the answer is shown.
+The `ResearchAgent` uses Gemini through Google's `generateContent` API when configured. Retrieval uses LangChain BM25 plus vector similarity from OpenAI `text-embedding-3-small`. The `VerificationAgent` still checks generated claims against the retrieved evidence before the answer is shown.
 
 ## License
 

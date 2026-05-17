@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import re
 
 from docuverify_rag.pipeline import DocuVerifyPipeline
@@ -36,6 +37,7 @@ def answer_question(files: list[str], question: str) -> str:
         f"| --- | --- |\n"
         f"| Relevance | `{answer.relevance}` |\n"
         f"| Model | `{answer.model}` |\n"
+        f"| Embeddings | `{answer.embedding_model}` |\n"
         f"| Supported | `{answer.verification.supported}` |\n"
         f"| Confidence | `{answer.verification.confidence}` |\n\n"
         f"{verification_warning}"
@@ -83,6 +85,8 @@ def _split_cited_claims(text: str) -> list[tuple[str, str]]:
 
 
 def main() -> None:
+    os.environ.setdefault("GRADIO_ANALYTICS_ENABLED", "False")
+
     try:
         import gradio as gr
     except ImportError as exc:
@@ -117,7 +121,7 @@ def main() -> None:
         output = gr.Markdown(elem_classes=["docuverify-output"])
         submit.click(answer_question, inputs=[files, question], outputs=output)
 
-    demo.launch(server_name="127.0.0.1", server_port=7860)
+    demo.launch(server_name="127.0.0.1", server_port=7860, show_api=False)
 
 
 if __name__ == "__main__":

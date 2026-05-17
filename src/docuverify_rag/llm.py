@@ -22,7 +22,7 @@ class GeminiProvider:
         self,
         *,
         api_key: str,
-        model: str = "gemini-2.0-flash",
+        model: str = "gemini-2.5-flash",
     ) -> None:
         if not api_key:
             raise ValueError("Gemini API key is required")
@@ -78,7 +78,7 @@ def provider_from_env() -> LLMProvider | None:
     if not api_key:
         return None
 
-    model = os.getenv("GEMINI_MODEL", "gemini-2.0-flash")
+    model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
     return GeminiProvider(api_key=api_key, model=model)
 
 
@@ -119,8 +119,8 @@ Rules:
 - If the evidence does not answer the question, say that the documents do not contain enough evidence.
 - Do not use outside knowledge.
 - Prefer concise bullets for lists, comparisons, projects, skills, or timelines.
-- For resume project questions, group the answer by project name and include technologies plus impact when available.
-- Every factual claim must end with a citation in square brackets using the exact source id provided, for example [resume.docx#chunk-003].
+- For project-list questions, group the answer by project name and include technologies plus impact when available.
+- Every factual claim must end with a citation in square brackets using the exact source id provided, for example [document.pdf#chunk-003].
 - Do not invent citation ids.
 
 Question:

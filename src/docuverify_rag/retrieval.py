@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import math
-from collections import Counter
 
 from langchain.retrievers import EnsembleRetriever
 from langchain_community.retrievers import BM25Retriever
@@ -9,44 +8,18 @@ from langchain_core.documents import Document as LangChainDocument
 from langchain_core.embeddings import Embeddings
 from langchain_core.vectorstores import InMemoryVectorStore
 
+from docuverify_rag.embeddings import embedding_name
 from docuverify_rag.models import DocumentChunk, RetrievalResult
 from docuverify_rag.text import tokenize
 
 
-class SparseTokenEmbeddings(Embeddings):
-    """Deterministic bag-of-words embeddings for local LangChain vector search."""
-
-    def __init__(self, vocabulary: list[str]) -> None:
-        self.vocabulary = vocabulary
-        self.index = {token: index for index, token in enumerate(vocabulary)}
-
-    @classmethod
-    def from_texts(cls, texts: list[str]) -> "SparseTokenEmbeddings":
-        vocabulary = sorted({token for text in texts for token in tokenize(text)})
-        return cls(vocabulary)
-
-    def embed_documents(self, texts: list[str]) -> list[list[float]]:
-        return [self._embed(text) for text in texts]
-
-    def embed_query(self, text: str) -> list[float]:
-        return self._embed(text)
-
-    def _embed(self, text: str) -> list[float]:
-        vector = [0.0] * len(self.vocabulary)
-        counts = Counter(tokenize(text))
-        if not counts:
-            return vector
-
-        norm = math.sqrt(sum(count * count for count in counts.values())) or 1.0
-        for token, count in counts.items():
-            index = self.index.get(token)
-            if index is not None:
-                vector[index] = count / norm
-        return vector
-
-
 class HybridRetriever:
-    def __init__(self, chunks: list[DocumentChunk], keyword_weight: float = 0.55) -> None:
+    def __init__(
+        self,
+        chunks: list[DocumentChunk],
+        embeddings: Embeddings,
+        keyword_weight: float = 0.55,
+    ) -> None:
         if not 0 <= keyword_weight <= 1:
             raise ValueError("keyword_weight must be between 0 and 1")
         self.chunks = chunks
@@ -56,17 +29,18 @@ class HybridRetriever:
         self.document_by_key = {
             _document_key(document): document for document in self.langchain_documents
         }
-        self.embeddings = SparseTokenEmbeddings.from_texts([chunk.text for chunk in chunks])
+        self.embeddings = embeddings
+        self.embedding_model = embedding_name(self.embeddings)
 
         self.bm25_retriever = BM25Retriever.from_documents(
             self.langchain_documents,
             preprocess_func=tokenize,
         )
-        vector_store = InMemoryVectorStore.from_documents(
+        self.vector_store = InMemoryVectorStore.from_documents(
             self.langchain_documents,
             embedding=self.embeddings,
         )
-        self.vector_retriever = vector_store.as_retriever()
+        self.vector_retriever = self.vector_store.as_retriever()
         self.ensemble_retriever = EnsembleRetriever(
             retrievers=[self.bm25_retriever, self.vector_retriever],
             weights=[keyword_weight, 1 - keyword_weight],
@@ -128,15 +102,16 @@ class HybridRetriever:
 
     def _vector_scores(self, query: str) -> dict[str, float]:
         query_vector = self.embeddings.embed_query(query)
-        scores = [
-            _cosine(query_vector, self.embeddings.embed_query(chunk.text))
-            for chunk in self.chunks
-        ]
-        normalized = _normalize(scores)
-        return {
-            _chunk_key(chunk): score
-            for chunk, score in zip(self.chunks, normalized)
-        }
+        if _is_zero_vector(query_vector):
+            return {_chunk_key(chunk): 0.0 for chunk in self.chunks}
+
+        matches = self.vector_store.similarity_search_with_score_by_vector(
+            query_vector,
+            k=len(self.chunks),
+        )
+        raw_scores = {_document_key(document): max(score, 0.0) for document, score in matches}
+        normalized = _normalize([raw_scores.get(key, 0.0) for key in self.chunk_by_key])
+        return dict(zip(self.chunk_by_key, normalized))
 
     def _expand_with_neighbors(
         self,
@@ -197,12 +172,6 @@ def _neighbor_keys(key: str) -> list[str]:
     ]
 
 
-def _cosine(left: list[float], right: list[float]) -> float:
-    if not left or not right:
-        return 0.0
-    return sum(left_value * right_value for left_value, right_value in zip(left, right))
-
-
 def _normalize(values: list[float]) -> list[float]:
     if not values:
         return []
@@ -211,3 +180,7 @@ def _normalize(values: list[float]) -> list[float]:
     if math.isclose(high, low):
         return [1.0 if high > 0 else 0.0 for _ in values]
     return [(value - low) / (high - low) for value in values]
+
+
+def _is_zero_vector(vector: list[float]) -> bool:
+    return not vector or all(math.isclose(value, 0.0) for value in vector)

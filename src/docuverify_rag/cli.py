@@ -32,6 +32,7 @@ def main() -> None:
                         "answer": answer.answer,
                         "relevance": answer.relevance,
                         "model": answer.model,
+                        "embedding_model": answer.embedding_model,
                         "provider_error": answer.provider_error,
                         "citations": answer.citations,
                         "supported": answer.verification.supported,
@@ -47,6 +48,7 @@ def main() -> None:
         print(f"Answer:\n{answer.answer}\n")
         print(f"Relevance: {answer.relevance}")
         print(f"Model: {answer.model}")
+        print(f"Embeddings: {answer.embedding_model}")
         if answer.provider_error:
             print("Provider warning: Gemini failed, so DocuVerify used local extraction.")
         print(f"Supported: {answer.verification.supported}")
